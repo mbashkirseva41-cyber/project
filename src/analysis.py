@@ -1,3 +1,4 @@
+import numpy as np
 from load_data import load_movies
 
 
@@ -32,6 +33,22 @@ def get_avg_rating_per_minute(movies):
     return round(sum(ratios) / len(ratios), 4)
 
 
+def get_numpy_stats(movies):
+    ratings = np.array([m["rating"] for m in movies])
+    runtimes = np.array([m["runtime"] for m in movies])
+
+    high_rated_mask = ratings >= 8.5
+    high_rated_count = int(np.sum(high_rated_mask))
+    avg_runtime_top = round(float(np.mean(runtimes[high_rated_mask])), 1)
+
+    return [
+        "--- Статистика NumPy ---",
+        f"Рейтинг: среднее = {np.mean(ratings):.2f}, медиана = {np.median(ratings):.2f}, std = {np.std(ratings):.2f}",
+        f"Длительность (мин): min = {np.min(runtimes)}, max = {np.max(runtimes)}, 90-й перцентиль = {np.percentile(runtimes, 90):.1f}",
+        f"Фильмов с рейтингом >= 8.5: {high_rated_count} (их средняя длительность: {avg_runtime_top} мин)"
+    ]
+
+
 def save_answers(movies, output_path="results/answers.txt"):
     avg_rating = get_average_rating(movies)
     top_genre, top_count = get_top_genre(movies)
@@ -48,7 +65,8 @@ def save_answers(movies, output_path="results/answers.txt"):
         f"Фильмов за 2014 год: {count_2014}",
         f"Средний рейтинг (Christopher Nolan vs Quentin Tarantino): {nolan_avg} против {tarantino_avg}",
         f"Средний рейтинг на минуту длительности (rating / runtime): {avg_ratio}",
-    ]
+        ""
+    ] + get_numpy_stats(movies)
 
     text = "\n".join(lines)
     print(text)
